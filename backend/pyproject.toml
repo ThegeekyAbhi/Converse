@@ -1,0 +1,52 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Abhi Sharma", email = "theabhisharma1@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "alembic>=1.18.5",
+    "asyncpg>=0.31.0",
+    "fastapi>=0.141.1",
+    "httpx>=0.28.1",
+    "livekit-agents[silero]~=1.5",
+    "livekit-api>=1.2.0",
+    "livekit-plugins-cartesia>=1.6.7",
+    "livekit-plugins-deepgram>=1.6.7",
+    "livekit-plugins-google>=1.6.7",
+    "pydantic-settings>=2.14.2",
+    "python-dotenv>=1.2.2",
+    "sqlalchemy>=2.0.51",
+    "uvicorn>=0.52.0",
+]
+
+[project.scripts]
+backend = "backend.main:main"
+agent = "backend.agents.worker:main"
+
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+# Map import package `backend` → folder `src/` (so paths are backend/src/core, not backend/src/backend/core)
+[tool.setuptools.package-dir]
+backend = "src"
+
+[tool.setuptools]
+packages = [
+    "backend",
+    "backend.agents",
+    "backend.api",
+    "backend.api.routes",
+    "backend.core",
+    "backend.di",
+    "backend.domain",
+    "backend.pipeline",
+    "backend.providers",
+    "backend.providers.llm",
+    "backend.providers.stt",
+    "backend.providers.tts",
+]
