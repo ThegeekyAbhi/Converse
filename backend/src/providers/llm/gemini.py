@@ -13,4 +13,8 @@ class GeminiLLMBuilder:
         return google.LLM(
             model=settings.gemini_model,
             api_key=settings.gemini_api_key,
+            temperature=settings.gemini_temperature,
+            max_output_tokens=settings.gemini_max_output_tokens,
+          
+            thinking_config={"thinking_budget": settings.gemini_thinking_budget},
         )

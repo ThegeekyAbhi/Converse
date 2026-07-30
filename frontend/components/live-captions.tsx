@@ -7,46 +7,96 @@ import { cn } from "@/lib/utils";
 
 type LiveCaptionsProps = {
   captions: Caption[];
+  activeSegmentId: string | null;
   visible: boolean;
 };
 
-export function LiveCaptions({ captions, visible }: LiveCaptionsProps) {
+export function LiveCaptions({
+  captions,
+  activeSegmentId,
+  visible,
+}: LiveCaptionsProps) {
   const endRef = useRef<HTMLDivElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [captions]);
+    if (!visible) return;
+    // Instant stick-to-bottom — never smooth (smooth feels laggy for STT).
+    endRef.current?.scrollIntoView({ behavior: "auto", block: "end" });
+  }, [captions, visible, activeSegmentId]);
 
   if (!visible) return null;
 
   return (
-    <div className="mx-auto flex h-44 w-full max-w-lg flex-col justify-end overflow-hidden">
-      {captions.length === 0 ? (
-        <p className="text-center text-sm text-zinc-500/80">
-          Captions will appear as you speak…
-        </p>
-      ) : (
-        <div className="flex flex-col gap-3 overflow-y-auto px-2 pb-1">
-          {captions.map((caption) => (
-            <p
-              key={caption.id}
-              className={cn(
-                "text-center text-[15px] leading-relaxed tracking-tight",
-                caption.role === "you"
-                  ? "text-zinc-500"
-                  : "text-zinc-800",
-                !caption.final && "opacity-70",
-              )}
-            >
-              <span className="mr-2 text-[10px] font-medium tracking-[0.16em] uppercase opacity-50">
-                {caption.role === "you" ? "You" : "Avatar"}
-              </span>
-              {caption.text}
-            </p>
-          ))}
-          <div ref={endRef} />
+    <aside className="flex h-full w-full flex-col border-l border-zinc-900/8 bg-white/45 backdrop-blur-xl">
+      <div className="flex items-center justify-between border-b border-zinc-900/8 px-4 py-3">
+        <div>
+          <p className="text-[11px] font-medium tracking-[0.16em] text-zinc-500 uppercase">
+            Live captions
+          </p>
+          <p className="mt-0.5 text-xs text-zinc-400">Streaming as you speak</p>
         </div>
-      )}
-    </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10px] font-medium tracking-wide text-emerald-800 uppercase">
+          <span className="size-1.5 animate-pulse rounded-full bg-emerald-500" />
+          Live
+        </span>
+      </div>
+
+      <div
+        ref={scrollerRef}
+        className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-4"
+      >
+        {captions.length === 0 ? (
+          <p className="text-sm text-zinc-400">
+            Start talking — your words appear here instantly.
+          </p>
+        ) : (
+          captions.map((caption) => {
+            const isActive = caption.id === activeSegmentId && !caption.final;
+            const isYou = caption.role === "you";
+
+            return (
+              <div
+                key={caption.id}
+                className={cn(
+                  "flex flex-col gap-1",
+                  isYou ? "items-start" : "items-start",
+                )}
+              >
+                <span
+                  className={cn(
+                    "text-[10px] font-medium tracking-[0.14em] uppercase",
+                    isYou ? "text-zinc-400" : "text-violet-700/70",
+                  )}
+                >
+                  {isYou ? "You" : "Avatar"}
+                </span>
+                <p
+                  className={cn(
+                    "max-w-full text-pretty leading-relaxed",
+                    isYou
+                      ? "text-[13px] text-zinc-500"
+                      : "text-[15px] font-medium text-zinc-900",
+                    !caption.final && isYou && "text-zinc-600",
+                  )}
+                >
+                  {caption.text}
+                  {isActive ? (
+                    <span
+                      className={cn(
+                        "ml-0.5 inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse align-baseline",
+                        isYou ? "bg-zinc-400" : "bg-violet-600",
+                      )}
+                      aria-hidden
+                    />
+                  ) : null}
+                </p>
+              </div>
+            );
+          })
+        )}
+        <div ref={endRef} />
+      </div>
+    </aside>
   );
 }
