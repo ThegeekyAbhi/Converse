@@ -23,6 +23,17 @@ uv run agent dev
 
 Requires LiveKit + provider keys in `.env` (see `.env.example`).
 
+### Dashboard parity profile (`AGENT_PROFILE=dashboard`)
+
+A/B against the LiveKit Cloud agent (MultilingualModel turn detection + ai-coustics Quail VF-S). Download turn-detector weights once before enabling:
+
+```bash
+cd backend
+uv run python -m livekit.agents download-files
+```
+
+Then set `AGENT_PROFILE=dashboard` in `.env` and restart the agent.
+
 ## Swap providers
 
 Set `STT_PROVIDER` / `LLM_PROVIDER` / `TTS_PROVIDER` in `.env`, and register a new builder in `src/di/container.py`.
