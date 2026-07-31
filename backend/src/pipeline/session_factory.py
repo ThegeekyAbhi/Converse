@@ -2,9 +2,9 @@ from typing import Any
 
 from livekit.agents import AgentSession
 from livekit.agents.voice.turn import TurnHandlingOptions
+from livekit.plugins.turn_detector.multilingual import MultilingualModel
 
 from backend.core.config import Settings
-from backend.domain.enums import STTProviderName
 from backend.providers.registry import ProviderRegistry
 
 
@@ -16,7 +16,7 @@ class SessionFactory:
         self._registry = registry
 
     def create(self, *, vad: Any) -> AgentSession:
-        s = self._settings.for_session()
+        s = self._settings
         return AgentSession(
             vad=vad,
             stt=self._registry.resolve_stt(s.stt_provider, s),
@@ -26,7 +26,7 @@ class SessionFactory:
         )
 
     def _turn_handling(self, s: Settings) -> TurnHandlingOptions:
-        opts: TurnHandlingOptions = {
+        return {
             "endpointing": {
                 "min_delay": s.endpointing_min_delay,
                 "max_delay": s.endpointing_max_delay,
@@ -39,21 +39,7 @@ class SessionFactory:
                 "min_words": s.interruption_min_words,
                 "min_duration": s.interruption_min_duration,
             },
-        }
-
-        # Dashboard parity: neural EOT like LiveKit Cloud assistant-25a8.
-        # Lazy import so default profile does not boot the turn-detector inference proc.
-        if s.is_dashboard_profile:
-            from livekit.plugins.turn_detector.multilingual import MultilingualModel
-
-            opts["turn_detection"] = MultilingualModel(
+            "turn_detection": MultilingualModel(
                 unlikely_threshold=s.turn_detector_unlikely_threshold,
-            )
-            return opts
-
-        # Flux detects end-of-turn inside the STT stream. Stacking the neural turn
-        # detector on top pays for both and gains nothing.
-        if s.stt_provider == STTProviderName.DEEPGRAM_FLUX:
-            opts["turn_detection"] = "stt"
-
-        return opts
+            ),
+        }

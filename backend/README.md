@@ -23,16 +23,14 @@ uv run agent dev
 
 Requires LiveKit + provider keys in `.env` (see `.env.example`).
 
-### Dashboard parity profile (`AGENT_PROFILE=dashboard`)
+### Voice stack
 
-A/B against the LiveKit Cloud agent (MultilingualModel turn detection + ai-coustics Quail VF-S). Download turn-detector weights once before enabling:
+Default path: Silero VAD, MultilingualModel end-of-turn, Deepgram Nova-3, Gemini, Cartesia Sonic-3. Download turn-detector weights once before first run:
 
 ```bash
 cd backend
 uv run python -m livekit.agents download-files
 ```
-
-Then set `AGENT_PROFILE=dashboard` in `.env` and restart the agent.
 
 ## Swap providers
 

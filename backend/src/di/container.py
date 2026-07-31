@@ -5,7 +5,6 @@ from backend.core.config import Settings, get_settings
 from backend.providers.llm.gemini import GeminiLLMBuilder
 from backend.providers.registry import ProviderRegistry
 from backend.providers.stt.deepgram import DeepgramSTTBuilder
-from backend.providers.stt.deepgram_flux import DeepgramFluxSTTBuilder
 from backend.providers.tts.cartesia import CartesiaTTSBuilder
 
 
@@ -18,7 +17,6 @@ class AppContainer:
 def build_registry() -> ProviderRegistry:
     registry = ProviderRegistry()
     registry.register_stt(DeepgramSTTBuilder())
-    registry.register_stt(DeepgramFluxSTTBuilder())
     registry.register_llm(GeminiLLMBuilder())
     registry.register_tts(CartesiaTTSBuilder())
     return registry
