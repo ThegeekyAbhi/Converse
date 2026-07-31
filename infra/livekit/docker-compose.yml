@@ -1,0 +1,39 @@
+# LiveKit SFU + Redis for local and single-node self-hosting.
+# See docs/self-hosting-livekit.md for setup and production notes.
+#
+# Quickstart:
+#   cp .env.example .env
+#   docker compose up -d
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - livekit
+
+  livekit:
+    image: livekit/livekit-server:v1.13.1
+    restart: unless-stopped
+    command: ["--config", "/etc/livekit.yaml"]
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "7880:7880" # WebSocket signalling + RoomService API
+      - "7881:7881" # TCP WebRTC fallback
+      - "50000-50100:50000-50100/udp" # RTP media (narrow for local; widen in prod)
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+    networks:
+      - livekit
+
+networks:
+  livekit:
+    driver: bridge

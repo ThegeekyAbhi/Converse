@@ -23,6 +23,18 @@ uv run agent dev
 
 Requires LiveKit + provider keys in `.env` (see `.env.example`).
 
+### Self-hosted LiveKit
+
+To run the SFU locally instead of LiveKit Cloud:
+
+```bash
+cd infra/livekit
+cp .env.example .env
+docker compose up -d
+```
+
+Set `LIVEKIT_URL=ws://localhost:7880` with the compose key/secret in `backend/.env`. Full guide: [docs/self-hosting-livekit.md](../docs/self-hosting-livekit.md).
+
 ### Voice stack
 
 Default path: Silero VAD, MultilingualModel end-of-turn, Deepgram Nova-3, Gemini, Cartesia Sonic-3. Download turn-detector weights once before first run:

@@ -1,0 +1,31 @@
+# LiveKit server config — local / single-node defaults.
+# Production changes: see docs/self-hosting-livekit.md
+
+port: 7880
+log_level: info
+
+rtc:
+  tcp_port: 7881
+  # Narrow UDP range for laptop-friendly Docker port publishing.
+  # Production: widen to 50000–60000 and open the same range on the firewall.
+  port_range_start: 50000
+  port_range_end: 50100
+  # false for localhost / Docker Desktop. Set true on cloud VMs so clients
+  # discover the host public IP via STUN.
+  use_external_ip: false
+
+redis:
+  # Docker Compose service name on the compose network.
+  # With network_mode: host in production, use 127.0.0.1:6379 instead.
+  address: redis:6379
+
+# Local-only key pair (same as LiveKit --dev). Generate new keys for any
+# shared or production deploy: docker run --rm livekit/livekit-server:v1.13.1 generate-keys
+# Keep keys in sync with backend LIVEKIT_API_KEY / LIVEKIT_API_SECRET.
+keys:
+  devkey: secret
+
+turn:
+  # Not needed for browser ↔ localhost. Enable for remote clients /
+  # corporate NATs; requires a TURN domain and TLS certs (see docs).
+  enabled: false
