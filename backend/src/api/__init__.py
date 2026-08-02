@@ -10,10 +10,13 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Converse Voice API", version="0.1.0")
 
     origins = [origin.strip() for origin in settings.cors_origins.split(",") if origin.strip()]
+    allow_origins = ["*"] if settings.cors_origins == "*" else origins
+    allow_credentials = settings.cors_origins != "*"
+
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=origins,
-        allow_credentials=True,
+        allow_origins=allow_origins,
+        allow_credentials=allow_credentials,
         allow_methods=["*"],
         allow_headers=["*"],
     )

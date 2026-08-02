@@ -109,7 +109,7 @@ class Settings(BaseSettings):
 
     agent_instructions: str = DEFAULT_AGENT_INSTRUCTIONS
 
-    cors_origins: str = "http://localhost:3000"
+    cors_origins: str = "*"
 
     @property
     def deepgram_keyterms_list(self) -> list[str]:
