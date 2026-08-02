@@ -26,6 +26,7 @@ dependencies = [
 [project.scripts]
 backend = "backend.main:main"
 agent = "backend.agents.worker:main"
+launch-all = "backend.launch_all:main"
 
 [build-system]
 requires = ["setuptools>=69", "wheel"]

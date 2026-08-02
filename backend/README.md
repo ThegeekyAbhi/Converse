@@ -10,6 +10,15 @@ uv run uvicorn backend.main:app --reload --port 8000
 # or: uv run backend
 ```
 
+## Run API + agent together
+
+```bash
+cd backend
+uv run launch-all
+```
+
+This starts the FastAPI server and the LiveKit agent worker in one process group so Railway can use a single startup command.
+
 - `GET /health`
 - `POST /rooms/token` — optional JSON `{ "room_name", "identity", "name" }`
 
